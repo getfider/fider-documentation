@@ -224,11 +224,16 @@ The correct configuration would be (note the external quotes have been removed t
 for where the message goes:
 
 - `plaintext` converts Markdown to plain text as typed: `**Tom & Jerry**` becomes `Tom & Jerry`. It escapes nothing, so wrap it in `quote` for JSON.
+  It also turns escaped text such as `&lt;script&gt;` back into real markup, so never send it to a receiver that displays HTML (a custom dashboard,
+  an email relay, older Microsoft Teams cards): use `markdown` there.
 - `slack` escapes `&`, `<` and `>`, as [Slack requires](https://docs.slack.dev/messaging/formatting-message-text). Slack reads `<...>` as a mention
   or a link, so without it anyone who can create a post or set their name could ping the whole channel with `<!channel>`, or show a disguised link
-  such as `<https://example.com|Click here>`. Use it on every user-supplied value you send to Slack.
-- `markdown` converts Markdown to plain text and HTML-escapes it: `Tom & Jerry` becomes `Tom &amp; Jerry`. It is kept for existing templates.
-  The HTML escaping is also safe for Slack, but Discord and Teams show the entities as they are. Prefer `plaintext`, with `slack` for Slack.
+  such as `<https://example.com|Click here>`. Use it on every user-supplied value you send to Slack. Apply it last, right before `quote` or
+  `escape`: `plaintext (slack .post_title)` decodes the escaping again. Truncate before it, as in `slack (truncate .post_title 100)`, so that an
+  escaped character is not cut in half.
+- `markdown` converts Markdown to plain text and HTML-escapes it: `Tom & Jerry` becomes `Tom &amp; Jerry`. Use it for receivers that display
+  HTML. The HTML escaping is also safe for Slack, but receivers that show plain text, such as Discord, show the entities as they are: use
+  `plaintext` for those, with `slack` for Slack.
 
 HTML and Slack escaping are not JSON escaping (quotes, backslashes and newlines), so in JSON you still need `quote` or `escape` around the result.
 
@@ -256,9 +261,10 @@ so set `allowed_mentions` to keep users from notifying your server through a pos
 }
 ```
 
-**Other JSON receivers (Microsoft Teams, Zapier, your own service)**
+**Other JSON receivers (Zapier, your own service)**
 
-Send the values as typed and let `quote` escape them for JSON:
+If the receiver shows the text as plain text, send the values as typed and let `quote` escape them for JSON. If it displays them as HTML, use
+`markdown` instead of `plaintext`:
 
 ```gotemplate
 {
@@ -345,11 +351,11 @@ Additional properties by type:
 | `lower`     | Lowercase text                                                                                                                                                              | `string` - The input string to lowercase                                                   |
 | `upper`     | Uppercase text                                                                                                                                                              | `string` - The input string to uppercase                                                   |
 | `markdown`  | Convert [Markdown](https://en.wikipedia.org/wiki/Markdown) to plain text: formatting is removed and the output is HTML-escaped (`&`, `<`, `>`, `"` and `'` become entities) | `string` - The input string containing Markdown                                            |
-| `plaintext` | Convert [Markdown](https://en.wikipedia.org/wiki/Markdown) to plain text, as typed: formatting is removed and nothing is escaped                                            | `string` - The input string containing Markdown                                            |
+| `plaintext` | Convert [Markdown](https://en.wikipedia.org/wiki/Markdown) to plain text, as typed: formatting is removed and nothing is escaped, so not for receivers that display HTML    | `string` - The input string containing Markdown                                            |
 | `format`    | [Format][go-time-format] the given date and time                                                                                                                            | `string` - The date format according to Go specifications<hr />`time` - The time to format |
 | `quote`     | Enquote a string and escape inner special characters                                                                                                                        | `string` - The input string to quote                                                       |
 | `escape`    | Escape inner special characters of a string, without enquoting it                                                                                                           | `string` - The input string to escape                                                      |
-| `slack`     | Escape `&`, `<` and `>` for a Slack message, so that user text is not read as a mention or link                                                                             | `string` - The input string to escape                                                      |
+| `slack`     | Escape `&`, `<` and `>` for a Slack message, so that user text is not read as a mention or link. Apply it last, right before `quote`                                        | `string` - The input string to escape                                                      |
 | `urlquery`  | Encode a string into a valid URL query element                                                                                                                              | `string` - The input string to encode as URL query value                                   |
 | `truncate`  | Truncate a string to the given length, ending it with `...` when it was longer                                                                                              | `string` - The input string to truncate<hr />`number` - Maximum length of the output       |
 
