@@ -1,0 +1,26 @@
+---
+sidebar_position: 10
+title: Hosting with Weeny Cloud
+description: Host Fider and PostgreSQL with Docker on a Weeny Cloud server
+slug: /hosting-weeny-cloud
+---
+
+import CloudInstance from './_markdown-cloud-instance.mdx'
+
+<CloudInstance />
+
+### Prerequisites
+
+##### A Weeny Cloud server
+
+Use a server that can run the Fider and PostgreSQL containers. Review the [Fider configuration reference](/hosting-instance#configuration-reference) before opening the instance to other users.
+
+### Installing and Running
+
+##### Step 1: Add Fider to your server.
+
+[Deploy Fider on Weeny Cloud](https://weeny.cloud/deploy/fider), then open the private HTTPS address when deployment finishes. The template runs Fider and PostgreSQL on the same server.
+
+##### Step 2: Set up email.
+
+The template captures the first sign-in email in a local Mailpit inbox you can read from the server. Configure an [SMTP provider](/hosting-instance#email) to deliver sign-in emails and notifications to other users.
