@@ -61,8 +61,9 @@ services:
       # Connection string to the PostgreSQL database
       DATABASE_URL: postgres://fider:s0m3g00dp4ssw0rd@db:5432/fider?sslmode=disable
 
-      # Generate a secure secret, for example using https://jwtsecrets.com
-      JWT_SECRET: VERY_STRONG_SECRET_SHOULD_BE_USED_HERE
+      # Secret used to sign login sessions. Read from a .env file next to this
+      # compose file. Create it with: echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+      JWT_SECRET: ${JWT_SECRET:?generate one with openssl rand -hex 32}
 
       # From which account e-mails will be sent
       EMAIL_NOREPLY: noreply@yourdomain.com
@@ -101,6 +102,7 @@ The `stable` image tag always points to the latest published release, so pulling
 Open your favorite terminal, navigate to `/var/fider` and run
 
 ```
+echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
 docker compose pull
 docker compose up -d
 ```
@@ -130,7 +132,7 @@ A few general notes:
 | --- | --- | --- |
 | `BASE_URL` | — | Public URL of your site, e.g. `https://feedback.example.com`. Required unless `HOST_MODE` is `multi`. |
 | `DATABASE_URL` | — | PostgreSQL connection string, e.g. `postgres://user:password@host:5432/fider?sslmode=disable`. |
-| `JWT_SECRET` | — | Secret used to sign login sessions. Use a long random value and keep it private. Changing it signs everyone out. |
+| `JWT_SECRET` | — | Secret used to sign login sessions. Generate it with `openssl rand -hex 32` and keep it private. Fider refuses to start if it is shorter than 32 characters or is an example value from these docs. Changing it signs everyone out. |
 | `EMAIL_NOREPLY` | — | "From" address for all emails Fider sends. |
 
 #### Email
