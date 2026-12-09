@@ -132,7 +132,7 @@ A few general notes:
 | --- | --- | --- |
 | `BASE_URL` | — | Public URL of your site, e.g. `https://feedback.example.com`. Required unless `HOST_MODE` is `multi`. |
 | `DATABASE_URL` | — | PostgreSQL connection string, e.g. `postgres://user:password@host:5432/fider?sslmode=disable`. |
-| `JWT_SECRET` | — | Secret used to sign login sessions. Generate it with `openssl rand -hex 32` and keep it private. Fider refuses to start if it is shorter than 32 characters or is an example value from these docs. Changing it signs everyone out. |
+| `JWT_SECRET` | — | Secret used to sign login sessions. Generate it with `openssl rand -hex 32` and keep it private. Fider refuses to start if it is an example value from these docs. Changing it signs everyone out. |
 | `EMAIL_NOREPLY` | — | "From" address for all emails Fider sends. |
 
 #### Email
