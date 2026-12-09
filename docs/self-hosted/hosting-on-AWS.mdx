@@ -110,7 +110,7 @@ Add the following environment variables:
 
 - `DATABASE_URL`: `postgres://{DB_USERNAME}:{DB_PASSWORD}@{RDS_ENDPOINT}:5432/fider?sslmode=require`
 - `BASE_URL`: The public URL of your App Runner service (`https://service-id.awsapprunner.com`), or your custom domain if you choose to use one. It must start with `https://`.
-- `JWT_SECRET`: A secret key used to sign login sessions. Use a long random value, for example from [jwtsecrets.com](https://jwtsecrets.com).
+- `JWT_SECRET`: A secret key used to sign login sessions. Generate it with `openssl rand -hex 32`.
 - `EMAIL_NOREPLY`: A no-reply address that emails are sent from.
 - `EMAIL_MAILGUN_API`: Your Mailgun API key.
 - `EMAIL_MAILGUN_DOMAIN`: Your Mailgun domain.

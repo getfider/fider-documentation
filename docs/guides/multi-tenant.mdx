@@ -39,7 +39,7 @@ services:
       HOST_DOMAIN: feedback.example.com
 
       DATABASE_URL: postgres://fider:password@db:5432/fider?sslmode=disable
-      JWT_SECRET: VERY_STRONG_SECRET_SHOULD_BE_USED_HERE
+      JWT_SECRET: ${JWT_SECRET:?generate one with openssl rand -hex 32}
       EMAIL_NOREPLY: noreply@example.com
 
       # EMAIL_SMTP_* or EMAIL_MAILGUN_* or EMAIL_AWSSES_* (required)
