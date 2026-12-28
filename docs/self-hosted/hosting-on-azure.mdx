@@ -50,7 +50,7 @@ In your App Service, open the application settings (**Environment variables** in
 - `WEBSITES_PORT`: `3000`. This tells App Service which port Fider listens on.
 - `DATABASE_URL`: `postgres://{DB_USERNAME}:{DB_PASSWORD}@{POSTGRES_SERVER}.postgres.database.azure.com:5432/fider?sslmode=require`
 - `BASE_URL`: `https://{your_appname}.azurewebsites.net`, or your custom domain if you add one. It must start with `https://`.
-- `JWT_SECRET`: A secret key used to sign login sessions. Use a long random value, for example from [jwtsecrets.com](https://jwtsecrets.com).
+- `JWT_SECRET`: A secret key used to sign login sessions. Generate it with `openssl rand -hex 32`.
 - `EMAIL_NOREPLY`: Set this variable to a no-reply address associated to your instance.
 - `EMAIL_MAILGUN_API`: Your Mailgun API key.
 - `EMAIL_MAILGUN_DOMAIN`: Set this variable to your Mailgun domain.

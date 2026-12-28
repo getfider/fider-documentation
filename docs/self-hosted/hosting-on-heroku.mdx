@@ -45,7 +45,7 @@ Repeat the operation with the **nodejs** buildpack. You should now have two buil
 In the **Config Vars** section of the **Settings** tab, click on **Reveal Config Vars** to display the current environment variables set on your application. You should already have one `DATABASE_URL` variable set. Don't touch it, it was automatically set by Heroku when you provisioned your database. You need to add some values for the Fider instance to work properly:
 
 - `BASE_URL`: The public URL of your app, as shown in the **Domains** section of the **Settings** tab, for example `https://yourappname-1234567890ab.herokuapp.com`. Use your custom domain instead if you add one. It must start with `https://`.
-- `JWT_SECRET`: A secret key used to sign login sessions. Use a long random value, for example from [jwtsecrets.com](https://jwtsecrets.com).
+- `JWT_SECRET`: A secret key used to sign login sessions. Generate it with `openssl rand -hex 32`.
 - `EMAIL_NOREPLY`: Set this variable to a no-reply address associated to your instance.
 - `EMAIL_MAILGUN_API`: Your Mailgun API key.
 - `EMAIL_MAILGUN_REGION`: `US` or `EU`, matching the region of your Mailgun account. Defaults to `US`.
