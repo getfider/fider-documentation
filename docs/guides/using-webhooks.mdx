@@ -218,9 +218,65 @@ The correct configuration would be (note the external quotes have been removed t
 }
 ```
 
-The `markdown` function HTML-escapes its output: `&`, `<` and `>` become `&amp;`, `&lt;` and `&gt;`. This is safe for Slack and HTML destinations,
-but Discord and Teams show these entities as they are. HTML escaping is not JSON escaping (backslashes and newlines), so in JSON you still need `quote`:
-`{{ quote (markdown .post_description) }}`.
+#### Escaping for the destination {#escaping-for-the-destination}
+
+`quote` and `escape` make a value safe inside JSON, but some destinations also give a meaning to characters within the text. Choose the functions
+for where the message goes:
+
+- `plaintext` converts Markdown to plain text as typed: `**Tom & Jerry**` becomes `Tom & Jerry`. It escapes nothing, so wrap it in `quote` for JSON.
+  It also turns escaped text such as `&lt;script&gt;` back into real markup, so never send it to a receiver that displays HTML (a custom dashboard,
+  an email relay, older Microsoft Teams cards): use `markdown` there.
+- `slack` escapes `&`, `<` and `>`, as [Slack requires](https://docs.slack.dev/messaging/formatting-message-text). Slack reads `<...>` as a mention
+  or a link, so without it anyone who can create a post or set their name could ping the whole channel with `<!channel>`, or show a disguised link
+  such as `<https://example.com|Click here>`. Use it on every user-supplied value you send to Slack. Apply it last, right before `quote` or
+  `escape`: `plaintext (slack .post_title)` decodes the escaping again. Don't combine it with `markdown`: `slack (markdown .post_title)`
+  escapes twice, so Slack shows `&lt;`. Truncate before it, as in `slack (truncate .post_title 100)`, so that an escaped character is not cut
+  in half.
+- `markdown` converts Markdown to plain text and HTML-escapes it: `Tom & Jerry` becomes `Tom &amp; Jerry`. Use it for receivers that display
+  HTML. The HTML escaping is also safe for Slack, but receivers that show plain text, such as Discord, show the entities as they are: use
+  `plaintext` for those, with `slack` for Slack.
+
+HTML and Slack escaping are not JSON escaping (quotes, backslashes and newlines), so in JSON you still need `quote` or `escape` around the result.
+
+**Slack**
+
+Your own `<...>` sequences, like the link to the post below, still work. Only the values from users are escaped:
+
+```gotemplate
+{
+  "text": "New post from {{ escape (slack .author_name) }}: <{{ escape .post_url }}|{{ escape (slack .post_title) }}>\n{{ escape (slack (plaintext .post_description)) }}"
+}
+```
+
+A post titled `<!channel> Free pizza` is then shown as typed, without notifying anyone.
+
+**Discord**
+
+Discord shows the text as typed, so use `plaintext` without `slack`. Discord pings on `@everyone`, `@here` and user or role mentions in the text,
+so set `allowed_mentions` to keep users from notifying your server through a post. Discord also rejects a `content` longer than 2000
+characters, and failed deliveries can disable the webhook, so truncate the description. 1700 characters leave room for the title and the
+author name, which can each be up to 100 characters:
+
+```gotemplate
+{
+  "content": {{ quote (printf "New post from %s: %s\n%s" .author_name .post_title (truncate (plaintext .post_description) 1700)) }},
+  "allowed_mentions": { "parse": [] }
+}
+```
+
+**Other JSON receivers (Zapier, your own service)**
+
+If the receiver shows the text as plain text, send the values as typed and let `quote` escape them for JSON. If it displays them as HTML, use
+`markdown` instead of `plaintext`:
+
+```gotemplate
+{
+  "title": {{ quote .post_title }},
+  "author": {{ quote .author_name }},
+  "description": {{ quote (plaintext .post_description) }},
+  "url": {{ quote .post_url }}
+}
+```
 
 #### List of properties and functions
 
@@ -298,9 +354,11 @@ Additional properties by type:
 | `lower`     | Lowercase text                                                                                                                                                              | `string` - The input string to lowercase                                                   |
 | `upper`     | Uppercase text                                                                                                                                                              | `string` - The input string to uppercase                                                   |
 | `markdown`  | Convert [Markdown](https://en.wikipedia.org/wiki/Markdown) to plain text: formatting is removed and the output is HTML-escaped (`&`, `<`, `>`, `"` and `'` become entities) | `string` - The input string containing Markdown                                            |
+| `plaintext` | Convert [Markdown](https://en.wikipedia.org/wiki/Markdown) to plain text, as typed: formatting is removed and nothing is escaped, so not for receivers that display HTML    | `string` - The input string containing Markdown                                            |
 | `format`    | [Format][go-time-format] the given date and time                                                                                                                            | `string` - The date format according to Go specifications<hr />`time` - The time to format |
 | `quote`     | Enquote a string and escape inner special characters                                                                                                                        | `string` - The input string to quote                                                       |
 | `escape`    | Escape inner special characters of a string, without enquoting it                                                                                                           | `string` - The input string to escape                                                      |
+| `slack`     | Escape `&`, `<` and `>` for a Slack message, so that user text is not read as a mention or link. Apply it last, right before `quote`                                        | `string` - The input string to escape                                                      |
 | `urlquery`  | Encode a string into a valid URL query element                                                                                                                              | `string` - The input string to encode as URL query value                                   |
 | `truncate`  | Truncate a string to the given length, ending it with `...` when it was longer                                                                                              | `string` - The input string to truncate<hr />`number` - Maximum length of the output       |
 
